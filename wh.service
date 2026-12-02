@@ -1,0 +1,31 @@
+[Unit]
+Description=Doujin Warehouse (同人本拼团 · 个人仓库)
+Documentation=file:///opt/wh/deploy/README.md
+After=network.target
+
+[Service]
+Type=simple
+User=wh
+Group=wh
+WorkingDirectory=/opt/wh
+EnvironmentFile=/opt/wh/.env
+ExecStart=/usr/bin/node /opt/wh/server/index.js
+
+Restart=always
+RestartSec=3
+# 导入 100MB 的带图 Excel 会吃掉 1G 左右内存，别让 OOM 杀掉 node 之外的进程
+OOMPolicy=continue
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=wh
+
+# 基础加固：系统目录只读，只放开数据目录
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/wh/data /opt/wh/server/data
+
+[Install]
+WantedBy=multi-user.target
